@@ -87,8 +87,5 @@ class DoubleParser {
       return parsed;
    }
    #endregion
-
-   #region Private Data ---------------------------------------------
-   #endregion
 }
 #endregion
