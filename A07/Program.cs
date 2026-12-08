@@ -46,6 +46,7 @@ class DoubleParser {
    #endregion
 
    #region Implementation -------------------------------------------
+   /// <summary> Parses a string into double </summary>
    static double DoParse (string? input) {
       double parsed = new ();
       int num_sign = 1, exp_sign = 1, exponent = 0;
