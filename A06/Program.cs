@@ -12,7 +12,7 @@ using static Math;
 
 # region class Program ----------------------------------------------------------------------------
 class Program {
-   static void Main (string[] args) {
+   static void Main () {
       WriteLine ($"{"N-Queen Solver",30}");
       WriteLine ("Select solutions to display: (U)nique or (A)ll");
       var nQueenSolver = new NQueenSolver (8, UserResponse ());
