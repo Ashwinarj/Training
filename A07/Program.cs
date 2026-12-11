@@ -29,9 +29,8 @@ class Program {
          "99999999999999999999", "1.2.3", "3.7e2", "0", "1e--3", "1.5e-23", " 98", "+.9",
          "NAN", "1.2.3e4", "2e4", "8+", "6 .5", "6.02e23", null, " 61 ", ".25", "--3", "  4.56  ",
          "+", "7", "0.2", "+0", "1e+05", "-0e-5", "0000", "0.3", "9.99", "123e23", "-.0"];
-      DoubleParser.Parse ("12345678901234567890123");
-      foreach (var test in test_cases)
-         PrintParseComparison (test);
+      foreach (var input in test_cases)
+         PrintParseComparison (input);
    }
    /// <summary>
    /// Parses the input with double.TryParse and DoubleParser.Parse,
