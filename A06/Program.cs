@@ -50,13 +50,9 @@ class NQueenSolver {
       for (int i = 0; i < validSoln.Count;) {
          PrintBoard (validSoln[i], i);
          switch (ReadKey (true).Key) {
-            case ConsoleKey.UpArrow:
-               if (i < validSoln.Count - 1) i++;
-               break;
-            case ConsoleKey.DownArrow:
-               if (i > 0) i--; break;
+            case ConsoleKey.UpArrow: if (i < validSoln.Count - 1) i++; break;
+            case ConsoleKey.DownArrow: if (i > 0) i--; break;
             case ConsoleKey.Q: return;
-            default: break;
          }
          var pos = Console.CursorTop;
          for (int row = startRow; row < pos; row++) {
@@ -76,7 +72,7 @@ class NQueenSolver {
    bool Exists (int[] solution) => validSoln.Any (x => x.SequenceEqual (solution));
 
    /// <summary> Checks if the provided solution symmetric to other found solution </summary>
-   bool IsBoardSymmetry (int[] solution) {
+   bool IsBoardSymmetric (int[] solution) {
       var temp = solution;
       for (var i = 0; i < 4; i++) {
          temp = RotateSolution (temp);
@@ -97,16 +93,14 @@ class NQueenSolver {
    /// <summary> Rotates the solution by 90 degree </summary>
    int[] RotateSolution (int[] solution) {
       var tempSoln = new int[mBoardSize];
-      for (var i = 0; i < mBoardSize; i++) {
-         tempSoln[solution[i]] = mBoardSize - 1 - i;
-      }
+      for (var i = 0; i < mBoardSize; i++) tempSoln[solution[i]] = mBoardSize - 1 - i;
       return tempSoln;
    }
 
    /// <summary> Predicts the Queen placement in the given board </summary>
    void PredictQueenPosition (int row = 0) {
       if (row == mBoardSize) {
-         if (!mPrintUnique || !IsBoardSymmetry (board)) validSoln.Add (board.ToArray ());
+         if (!mPrintUnique || !IsBoardSymmetric (board)) validSoln.Add (board.ToArray ());
          return;
       }
       for (var column = 0; column < mBoardSize; column++) {
@@ -124,13 +118,11 @@ class NQueenSolver {
          Write (i == 0 ? "┌" : "├");
          for (var j = 0; j < mBoardSize; j++)
             Write ($"───{((j < mBoardSize - 1) ? ((i == 0) ? "┬" : "┼") : ((i == 0) ? "┐\n" : "┤\n"))}");
-         for (var k = 0; k < mBoardSize; k++)
-            Write ($"│ {((k == solution[i]) ? "♛" : " ")} ");
+         for (var k = 0; k < mBoardSize; k++) Write ($"│ {((k == solution[i]) ? "♛" : " ")} ");
          Write ("│\n");
       }
       Write ("└");
-      for (var l = 0; l < mBoardSize; l++)
-         Write ($"───{((l < mBoardSize - 1) ? "┴" : "┘")}");
+      for (var l = 0; l < mBoardSize; l++) Write ($"───{((l < mBoardSize - 1) ? "┴" : "┘")}");
       WriteLine ();
    }
    #endregion
