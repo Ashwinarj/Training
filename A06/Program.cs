@@ -14,12 +14,17 @@ using static Math;
 class Program {
    static void Main () {
       WriteLine ($"{"N-Queen Solver",30}");
-      WriteLine ("Select solutions to display: (U)nique or (A)ll");
-      var nQueenSolver = new NQueenSolver (8, UserResponse ());
-      nQueenSolver.Solve ();
-      nQueenSolver.PrintSolutions ();
+      for (; ; ) {
+         Write ("Enter Board Size: ");
+         if (int.TryParse (Console.ReadLine (), out int boardSize) && boardSize > 3) {
+            WriteLine ("Select solutions to display: (U)nique or (A)ll");
+            var nQueenSolver = new NQueenSolver (boardSize, GetUserResponse ());
+            nQueenSolver.PrintSolutions ();
+            break;
+         } else WriteLine ("Invalid Board Size");
+      }
    }
-   static bool UserResponse () {
+   static bool GetUserResponse () {
       for (; ; ) {
          switch (ReadKey (true).Key) {
             case ConsoleKey.U: WriteLine ("Printing Unique Solutions"); return true;
@@ -38,6 +43,7 @@ class NQueenSolver {
       mBoardSize = boardSize;
       board = new int[mBoardSize];
       mPrintUnique = printUnique;
+      PredictQueenPosition ();
    }
    #endregion
 
@@ -54,29 +60,26 @@ class NQueenSolver {
             case ConsoleKey.DownArrow: if (i > 0) i--; break;
             case ConsoleKey.Q: return;
          }
-         var pos = Console.CursorTop;
+         var pos = CursorTop;
          for (int row = startRow; row < pos; row++) {
             SetCursorPosition (0, row);
-            Write (new string (' ', Console.WindowWidth));
+            Write (new string (' ', WindowWidth));
          }
          SetCursorPosition (0, startRow);
       }
    }
-
-   /// <summary> Invokes Queen Placement method </summary>
-   public void Solve () => PredictQueenPosition ();
    #endregion
 
    #region Implementation -------------------------------------------
    /// <summary> Checks the solution present inside the list </summary>
-   bool Exists (int[] solution) => validSoln.Any (x => x.SequenceEqual (solution));
+   bool IsDuplicate (int[] solution) => validSoln.Any (x => x.SequenceEqual (solution));
 
    /// <summary> Checks if the provided solution symmetric to other found solution </summary>
-   bool IsBoardSymmetric (int[] solution) {
+   bool IsUnique (int[] solution) {
       var temp = solution;
       for (var i = 0; i < 4; i++) {
          temp = RotateSolution (temp);
-         if (Exists (temp) || Exists ([.. temp.Reverse ()])) return true;
+         if (IsDuplicate (temp) || IsDuplicate ([.. temp.Reverse ()])) return true;
       }
       return false;
    }
@@ -100,7 +103,7 @@ class NQueenSolver {
    /// <summary> Predicts the Queen placement in the given board </summary>
    void PredictQueenPosition (int row = 0) {
       if (row == mBoardSize) {
-         if (!mPrintUnique || !IsBoardSymmetric (board)) validSoln.Add (board.ToArray ());
+         if (!mPrintUnique || !IsUnique (board)) validSoln.Add (board.ToArray ());
          return;
       }
       for (var column = 0; column < mBoardSize; column++) {
