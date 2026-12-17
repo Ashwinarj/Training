@@ -16,7 +16,9 @@ class Program {
       WriteLine ($"{"N-Queen Solver",30}");
       for (; ; ) {
          Write ("Enter Board Size: ");
-         if (int.TryParse (Console.ReadLine (), out int boardSize) && boardSize > 3) {
+         if (int.TryParse (ReadLine (), out int boardSize) && boardSize > 3) {
+            ClearScreen (1);
+            WriteLine ($"Selected Board Size is {boardSize}");
             WriteLine ("Select solutions to display: (U)nique or (A)ll");
             var nQueenSolver = new NQueenSolver (boardSize, GetUserResponse ());
             nQueenSolver.PrintSolutions ();
@@ -24,11 +26,19 @@ class Program {
          } else WriteLine ("Invalid Board Size");
       }
    }
+   static void ClearScreen (int startRow) {
+      var pos = CursorTop;
+      for (int row = startRow; row < pos; row++) {
+         SetCursorPosition (0, row);
+         Write (new string (' ', WindowWidth));
+      }
+      SetCursorPosition (0, startRow);
+   }
    static bool GetUserResponse () {
       for (; ; ) {
          switch (ReadKey (true).Key) {
-            case ConsoleKey.U: WriteLine ("Printing Unique Solutions"); return true;
-            case ConsoleKey.A: WriteLine ("Printing All Solutions"); return false;
+            case ConsoleKey.U: ClearScreen (2); WriteLine ("Printing Unique Solutions"); return true;
+            case ConsoleKey.A: ClearScreen (2); WriteLine ("Printing All Solutions"); return false;
          }
       }
    }
@@ -78,7 +88,7 @@ class NQueenSolver {
    bool IsUnique (int[] solution) {
       var temp = solution;
       for (var i = 0; i < 4; i++) {
-         temp = RotateSolution (temp);
+         temp = Rotate (temp);
          if (IsDuplicate (temp) || IsDuplicate ([.. temp.Reverse ()])) return true;
       }
       return false;
@@ -94,7 +104,7 @@ class NQueenSolver {
    }
 
    /// <summary> Rotates the solution by 90 degree </summary>
-   int[] RotateSolution (int[] solution) {
+   int[] Rotate (int[] solution) {
       var tempSoln = new int[mBoardSize];
       for (var i = 0; i < mBoardSize; i++) tempSoln[solution[i]] = mBoardSize - 1 - i;
       return tempSoln;
@@ -103,7 +113,7 @@ class NQueenSolver {
    /// <summary> Predicts the Queen placement in the given board </summary>
    void PredictQueenPosition (int row = 0) {
       if (row == mBoardSize) {
-         if (!mPrintUnique || !IsUnique (board)) validSoln.Add (board.ToArray ());
+         if (!mPrintUnique || !IsUnique (board)) validSoln.Add ([.. board]);
          return;
       }
       for (var column = 0; column < mBoardSize; column++) {
@@ -132,7 +142,7 @@ class NQueenSolver {
 
    #region Private Data ---------------------------------------------
    readonly int mBoardSize;
-   readonly List<int[]> validSoln = new ();
+   readonly List<int[]> validSoln = [];
    readonly int[] board;
    readonly bool mPrintUnique;
    #endregion
