@@ -86,10 +86,7 @@ class DoubleParser {
          }
       }
       if (pos < input.Length && input[pos] is 'e' or 'E') {
-         if (++pos < input.Length && input[pos] is '+' or '-') {
-            exp_sign = input[pos] == '+' ? 1 : -1;
-            pos++;
-         }
+         if (++pos < input.Length && input[pos] is '+' or '-') exp_sign = input[pos++] == '+' ? 1 : -1;
          while (pos < input.Length && input[pos] is >= '0' and <= '9') {
             exponent = exponent * 10 + (input[pos++] - '0');
             hasSeenExponentDigit = true;
