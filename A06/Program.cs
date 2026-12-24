@@ -13,19 +13,13 @@ using static Math;
 # region class Program ----------------------------------------------------------------------------
 class Program {
    static void Main () {
-      WriteLine ($"{"N-Queen Solver",30}");
-      for (; ; ) {
-         Write ("Enter Board Size: ");
-         if (int.TryParse (ReadLine (), out int boardSize) && boardSize > 3) {
-            ClearScreen (1);
-            WriteLine ($"Selected Board Size is {boardSize}");
-            WriteLine ("Select solutions to display: (U)nique or (A)ll");
-            var nQueenSolver = new NQueenSolver (boardSize, GetUserResponse ());
-            nQueenSolver.PrintSolutions ();
-            break;
-         } else WriteLine ("Invalid Board Size");
-      }
+      var (boardSize, showUniqueOnly) = GetSolverSettings ();
+      var nQueenSolver = new NQueenSolver (boardSize, showUniqueOnly);
+      PrintSolutions (nQueenSolver.GetSolutions ());
    }
+
+   #region Implementation -------------------------------------------
+   /// <summary> Clears the console from the specified row to the current position </summary>
    static void ClearScreen (int startRow) {
       var pos = CursorTop;
       for (int row = startRow; row < pos; row++) {
@@ -34,13 +28,63 @@ class Program {
       }
       SetCursorPosition (0, startRow);
    }
-   static bool GetUserResponse () {
+
+   /// <summary> Gets the board size and solution to display from the user </summary>
+   static (int, bool) GetSolverSettings () {
+      WriteLine ($"{"N Queen Solver",30}");
+      int startRow = CursorTop, boardSize;
+      for (; ; ) {
+         Write ("Enter Board Size: ");
+         if (int.TryParse (ReadLine (), out boardSize) && boardSize > 3) {
+            ClearScreen (startRow);
+            WriteLine ($"Selected Board Size is {boardSize}");
+            break;
+         } else WriteLine ("Invalid Board size");
+      }
+      startRow = CursorTop;
+      WriteLine ("Select solutions to display: (U)nique or (A)ll");
       for (; ; ) {
          switch (ReadKey (true).Key) {
-            case ConsoleKey.U: ClearScreen (2); WriteLine ("Printing Unique Solutions"); return true;
-            case ConsoleKey.A: ClearScreen (2); WriteLine ("Printing All Solutions"); return false;
+            case ConsoleKey.U:
+               ClearScreen (startRow); WriteLine ("Printing Unique Solutions"); return (boardSize, true);
+            case ConsoleKey.A:
+               ClearScreen (startRow); WriteLine ("Printing All Solutions"); return (boardSize, false);
          }
       }
+   }
+
+   /// <summary> Prints the solution </summary>
+   static void PrintBoard (int[] solution) {
+      int boardSize = solution.Length;
+      for (var i = 0; i < boardSize; i++) {
+         Write (i == 0 ? "┌" : "├");
+         for (var j = 0; j < boardSize; j++)
+            Write ($"───{((j < boardSize - 1) ? ((i == 0) ? "┬" : "┼") : ((i == 0) ? "┐\n" : "┤\n"))}");
+         for (var k = 0; k < boardSize; k++) Write ($"│ {((k == solution[i]) ? "♛" : " ")} ");
+         Write ("│\n");
+      }
+      Write ("└");
+      for (var l = 0; l < boardSize; l++) Write ($"───{((l < boardSize - 1) ? "┴" : "┘")}");
+      WriteLine ();
+   }
+
+   /// <summary> Print Valid Solutions </summary>
+   static void PrintSolutions (List<int[]> validSoln) {
+      OutputEncoding = System.Text.Encoding.UTF8;
+      WriteLine ("Press (↑) Next (↓) Previous (Q) Quit");
+      int startRow = CursorTop;
+      for (int i = 0; i < validSoln.Count;) {
+         WriteLine ($"Solution {i + 1} out of {validSoln.Count}");
+         PrintBoard (validSoln[i]);
+         switch (ReadKey (true).Key) {
+            case ConsoleKey.UpArrow: if (i < validSoln.Count - 1) i++; break;
+            case ConsoleKey.DownArrow: if (i > 0) i--; break;
+            case ConsoleKey.Q: return;
+         }
+         ClearScreen (startRow);
+      }
+   #endregion
+
    }
 }
 #endregion
@@ -58,26 +102,7 @@ class NQueenSolver {
    #endregion
 
    #region Methods --------------------------------------------------
-   /// <summary> Print Valid Solutions </summary>
-   public void PrintSolutions () {
-      OutputEncoding = System.Text.Encoding.UTF8;
-      WriteLine ("Press (↑) Next (↓) Previous (Q) Quit");
-      int startRow = CursorTop;
-      for (int i = 0; i < validSoln.Count;) {
-         PrintBoard (validSoln[i], i);
-         switch (ReadKey (true).Key) {
-            case ConsoleKey.UpArrow: if (i < validSoln.Count - 1) i++; break;
-            case ConsoleKey.DownArrow: if (i > 0) i--; break;
-            case ConsoleKey.Q: return;
-         }
-         var pos = CursorTop;
-         for (int row = startRow; row < pos; row++) {
-            SetCursorPosition (0, row);
-            Write (new string (' ', WindowWidth));
-         }
-         SetCursorPosition (0, startRow);
-      }
-   }
+   public List<int[]> GetSolutions () => validSoln;
    #endregion
 
    #region Implementation -------------------------------------------
@@ -122,21 +147,6 @@ class NQueenSolver {
             PredictQueenPosition (row + 1);
          }
       }
-   }
-
-   /// <summary> Prints the solution </summary>
-   void PrintBoard (int[] solution, int index) {
-      WriteLine ($"Solution {index + 1} out of {validSoln.Count}");
-      for (var i = 0; i < mBoardSize; i++) {
-         Write (i == 0 ? "┌" : "├");
-         for (var j = 0; j < mBoardSize; j++)
-            Write ($"───{((j < mBoardSize - 1) ? ((i == 0) ? "┬" : "┼") : ((i == 0) ? "┐\n" : "┤\n"))}");
-         for (var k = 0; k < mBoardSize; k++) Write ($"│ {((k == solution[i]) ? "♛" : " ")} ");
-         Write ("│\n");
-      }
-      Write ("└");
-      for (var l = 0; l < mBoardSize; l++) Write ($"───{((l < mBoardSize - 1) ? "┴" : "┘")}");
-      WriteLine ();
    }
    #endregion
 
