@@ -19,7 +19,7 @@ class Program {
    }
 
    #region Implementation -------------------------------------------
-   /// <summary> Clears the console from the specified row to the current position </summary>
+   /// <summary>Clears the console from the specified row to the current position</summary>
    static void ClearScreen (int startRow) {
       var pos = CursorTop;
       for (int row = startRow; row < pos; row++) {
@@ -29,7 +29,7 @@ class Program {
       SetCursorPosition (0, startRow);
    }
 
-   /// <summary> Gets the board size and solution to display from the user </summary>
+   /// <summary>Gets the board size and solution to display from the user</summary>
    static (int, bool) GetSolverSettings () {
       WriteLine ($"{"N Queen Solver",30}");
       int startRow = CursorTop, boardSize;
@@ -42,18 +42,18 @@ class Program {
          } else WriteLine ("Invalid Board size");
       }
       startRow = CursorTop;
-      WriteLine ("Select solutions to display: (U)nique or (A)ll");
+      WriteLine ("Show only unique solutions? (Y/N)");
       for (; ; ) {
-         switch (ReadKey (true).Key) {
-            case ConsoleKey.U:
-               ClearScreen (startRow); WriteLine ("Printing Unique Solutions"); return (boardSize, true);
-            case ConsoleKey.A:
-               ClearScreen (startRow); WriteLine ("Printing All Solutions"); return (boardSize, false);
+         var key = ReadKey (true).Key;
+         if (key is ConsoleKey.Y or ConsoleKey.N) {
+            ClearScreen (startRow);
+            WriteLine ($"Printing {(key == ConsoleKey.Y ? "Unique Solutions" : "All Solutions")}");
+            return (boardSize, key == ConsoleKey.Y);
          }
       }
    }
 
-   /// <summary> Prints the solution </summary>
+   /// <summary>Prints the solution</summary>
    static void PrintBoard (int[] solution) {
       int boardSize = solution.Length;
       for (var i = 0; i < boardSize; i++) {
@@ -68,20 +68,24 @@ class Program {
       WriteLine ();
    }
 
-   /// <summary> Print Valid Solutions </summary>
+   /// <summary>Print Valid Solutions</summary>
    static void PrintSolutions (List<int[]> validSoln) {
       OutputEncoding = System.Text.Encoding.UTF8;
+      CursorVisible = false;
       WriteLine ("Press (↑) Next (↓) Previous (Q) Quit");
       int startRow = CursorTop;
-      for (int i = 0; i < validSoln.Count;) {
-         WriteLine ($"Solution {i + 1} out of {validSoln.Count}");
-         PrintBoard (validSoln[i]);
+      for (int index = 0, lastIndex = -1; index < validSoln.Count;) {
+         if (lastIndex != index) {
+            ClearScreen (startRow);
+            WriteLine ($"Solution {index + 1} out of {validSoln.Count}");
+            PrintBoard (validSoln[index]);
+            lastIndex = index;
+         }
          switch (ReadKey (true).Key) {
-            case ConsoleKey.UpArrow: if (i < validSoln.Count - 1) i++; break;
-            case ConsoleKey.DownArrow: if (i > 0) i--; break;
+            case ConsoleKey.UpArrow: if (index < validSoln.Count - 1) index++; break;
+            case ConsoleKey.DownArrow: if (index > 0) index--; break;
             case ConsoleKey.Q: return;
          }
-         ClearScreen (startRow);
       }
    #endregion
 
@@ -92,7 +96,7 @@ class Program {
 # region class NQueenSolver -----------------------------------------------------------------------
 class NQueenSolver {
    #region Constructor ----------------------------------------------
-   /// <summary> Construct NQueenSolver object given the board size </summary>
+   /// <summary>Construct NQueenSolver object given the board size</summary>
    public NQueenSolver (int boardSize, bool printUnique) {
       mBoardSize = boardSize;
       board = new int[mBoardSize];
@@ -106,10 +110,10 @@ class NQueenSolver {
    #endregion
 
    #region Implementation -------------------------------------------
-   /// <summary> Checks the solution present inside the list </summary>
+   /// <summary>Checks the solution present inside the list</summary>
    bool IsDuplicate (int[] solution) => validSoln.Any (x => x.SequenceEqual (solution));
 
-   /// <summary> Checks if the provided solution symmetric to other found solution </summary>
+   /// <summary>Checks if the provided solution symmetric to other found solution</summary>
    bool IsUnique (int[] solution) {
       var temp = solution;
       for (var i = 0; i < 4; i++) {
@@ -119,7 +123,7 @@ class NQueenSolver {
       return false;
    }
 
-   /// <summary> Checks whether the queen can be placement in the column </summary>
+   /// <summary>Checks whether the queen can be placement in the column</summary>
    bool IsQueenSafe (int row, int col) {
       for (var prevRow = 0; prevRow < row; prevRow++) {
          if (board[prevRow] == col) return false;
@@ -128,14 +132,14 @@ class NQueenSolver {
       return true;
    }
 
-   /// <summary> Rotates the solution by 90 degree </summary>
+   /// <summary>Rotates the solution by 90 degree</summary>
    int[] Rotate (int[] solution) {
       var tempSoln = new int[mBoardSize];
       for (var i = 0; i < mBoardSize; i++) tempSoln[solution[i]] = mBoardSize - 1 - i;
       return tempSoln;
    }
 
-   /// <summary> Predicts the Queen placement in the given board </summary>
+   /// <summary>Predicts the Queen placement in the given board</summary>
    void PredictQueenPosition (int row = 0) {
       if (row == mBoardSize) {
          if (!mPrintUnique || !IsUnique (board)) validSoln.Add ([.. board]);
