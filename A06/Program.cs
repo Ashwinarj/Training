@@ -99,19 +99,19 @@ class NQueenSolver {
    /// <summary>Construct NQueenSolver object given the board size</summary>
    public NQueenSolver (int boardSize, bool printUnique) {
       mBoardSize = boardSize;
-      board = new int[mBoardSize];
+      mBoard = new int[mBoardSize];
       mPrintUnique = printUnique;
       PredictQueenPosition ();
    }
    #endregion
 
    #region Methods --------------------------------------------------
-   public List<int[]> GetSolutions () => validSoln;
+   public List<int[]> GetSolutions () => mValidSoln;
    #endregion
 
    #region Implementation -------------------------------------------
    /// <summary>Checks the solution present inside the list</summary>
-   bool IsDuplicate (int[] solution) => validSoln.Any (x => x.SequenceEqual (solution));
+   bool IsDuplicate (int[] solution) => mValidSoln.Any (x => x.SequenceEqual (solution));
 
    /// <summary>Checks if the provided solution symmetric to other found solution</summary>
    bool IsUnique (int[] solution) {
@@ -126,8 +126,8 @@ class NQueenSolver {
    /// <summary>Checks whether the queen can be placement in the column</summary>
    bool IsQueenSafe (int row, int col) {
       for (var prevRow = 0; prevRow < row; prevRow++) {
-         if (board[prevRow] == col) return false;
-         if (Abs (board[prevRow] - col) == Abs (prevRow - row)) return false;
+         if (mBoard[prevRow] == col) return false;
+         if (Abs (mBoard[prevRow] - col) == Abs (prevRow - row)) return false;
       }
       return true;
    }
@@ -142,12 +142,12 @@ class NQueenSolver {
    /// <summary>Predicts the Queen placement in the given board</summary>
    void PredictQueenPosition (int row = 0) {
       if (row == mBoardSize) {
-         if (!mPrintUnique || !IsUnique (board)) validSoln.Add ([.. board]);
+         if (!mPrintUnique || !IsUnique (mBoard)) mValidSoln.Add ([.. mBoard]);
          return;
       }
       for (var column = 0; column < mBoardSize; column++) {
          if (IsQueenSafe (row, column)) {
-            board[row] = column;
+            mBoard[row] = column;
             PredictQueenPosition (row + 1);
          }
       }
@@ -156,8 +156,8 @@ class NQueenSolver {
 
    #region Private Data ---------------------------------------------
    readonly int mBoardSize;
-   readonly List<int[]> validSoln = [];
-   readonly int[] board;
+   readonly List<int[]> mValidSoln = [];
+   readonly int[] mBoard;
    readonly bool mPrintUnique;
    #endregion
 }
