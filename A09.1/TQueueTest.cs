@@ -13,7 +13,7 @@ namespace A09._1 {
       static void Main () {
          EnqueueOneElement ();
          PeekRemoveElementCheck ();
-         FIFO_Check ();
+         FIFOCheck ();
          EnqueueMultipleValue ();
          DequeuingEmptyQueue ();
          DequeuingOneElement ();
@@ -43,7 +43,7 @@ namespace A09._1 {
          PrintResult (testType, queue.Peek () == 10);
       }
 
-      static void FIFO_Check () {
+      static void FIFOCheck () {
          var testType = "FIFO check after multiple enqueue";
          bool isTestPassed = true;
          int[] testArray = { 10, 20, 36, 50, 89, 75, 98, 47 };

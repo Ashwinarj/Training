@@ -10,8 +10,15 @@ namespace A09._1;
 #region class TQueue ------------------------------------------------------------------------------
 public class TQueue<T> {
    #region Properties -----------------------------------------------
+   /// <summary>Gets whether the queue is empty</summary>
    public bool IsEmpty => mSize == 0;
+
+   /// <summary>Gets the number of elements in the queue</summary>
    public int Count => mSize;
+   #endregion
+
+   #region Constructor ----------------------------------------------
+   public TQueue () => mData = new T[mCapacity];
    #endregion
 
    #region Methods --------------------------------------------------
@@ -43,6 +50,7 @@ public class TQueue<T> {
       mTail = 0;
    }
    #endregion
+
    #region Implementation -------------------------------------------
    void Resize () {
       mCapacity = mData.Length * 2;
@@ -53,9 +61,10 @@ public class TQueue<T> {
       mData = tmp;
    }
    #endregion
+
    #region Private Data ---------------------------------------------
-   T[] mData = new T[mCapacity];
-   static int mCapacity = 4;
+   T[] mData;
+   int mCapacity = 4;
    int mSize, mHead, mTail;
    #endregion
 }
