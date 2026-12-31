@@ -24,38 +24,51 @@ class TVariable : TNumber {
 
 abstract class TOperator : Token {
    protected TOperator (Evaluator eval) => mEval = eval;
-   public abstract int Priority { get; }
+   public abstract int Priority { get; protected set; }
+   public virtual void AdjustPriority () => Priority += mEval.BasePriority;
    readonly protected Evaluator mEval;
 }
 
 class TOpArithmetic : TOperator {
-   public TOpArithmetic (Evaluator eval, char ch) : base (eval) => Op = ch;
+   public TOpArithmetic (Evaluator eval, char ch) : base (eval) { Op = ch; Priority = sPriority[Op]; }
    public char Op { get; private set; }
    public override string ToString () => $"op:{Op}:{Priority}";
-   public override int Priority => sPriority[Op] + mEval.BasePriority;
+   public override int Priority { get; protected set; }
    static Dictionary<char, int> sPriority = new () {
       ['+'] = 1, ['-'] = 1, ['*'] = 2, ['/'] = 2, ['^'] = 3, ['='] = 4,
    };
-
    public double Evaluate (double a, double b) {
       return Op switch {
-         '+' => a + b, '-' => a - b, 
-         '*' => a * b, '/' => a / b,
+         '+' => a + b,
+         '-' => a - b,
+         '*' => a * b,
+         '/' => a / b,
          '^' => Math.Pow (a, b),
          _ => throw new EvalException ($"Unknown operator: {Op}"),
       };
    }
 }
-
+class TOpUnary : TOperator {
+   public TOpUnary (Evaluator eval, char ch) : base (eval) => Op = ch;
+   public char Op { get; private set; }
+   public override string ToString () => $"op:{Op}:{Priority}";
+   public override int Priority { get; protected set; } = 3;
+   public double Evaluate (double a) {
+      return Op switch {
+         '+' => a,
+         '-' => -a,
+         _ => throw new EvalException ($"Unknown operator: {Op}"),
+      };
+   }
+}
 class TOpFunction : TOperator {
    public TOpFunction (Evaluator eval, string name) : base (eval) => Func = name;
    public string Func { get; private set; }
    public override string ToString () => $"func:{Func}:{Priority}";
-   public override int Priority => 4 + mEval.BasePriority;
-
+   public override int Priority { get; protected set; } = 6;
    public double Evaluate (double f) {
       return Func switch {
-         "sin" => Math.Sin (D2R (f)), 
+         "sin" => Math.Sin (D2R (f)),
          "cos" => Math.Cos (D2R (f)),
          "tan" => Math.Tan (D2R (f)),
          "sqrt" => Math.Sqrt (f),

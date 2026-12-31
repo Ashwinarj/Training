@@ -6,6 +6,7 @@ class EvalException : Exception {
 
 class Evaluator {
    public double Evaluate (string text) {
+      ClearEvaluator ();
       List<Token> tokens = new ();
       var tokenizer = new Tokenizer (this, text);
       for (; ; ) {
@@ -23,9 +24,11 @@ class Evaluator {
       }
       foreach (var t in tokens) Process (t);
       while (mOperators.Count > 0) ApplyOperator ();
+      if (mOperands.Count > 2) throw new EvalException ("Too many values without operators");
+      if (BasePriority > 0) throw new EvalException ("Missing Closed Braces");
       double f = mOperands.Pop ();
       if (tVariable != null) mVars[tVariable.Name] = f;
-      return f; 
+      return f;
    }
 
    public int BasePriority { get; private set; }
@@ -38,12 +41,18 @@ class Evaluator {
 
    void Process (Token token) {
       switch (token) {
-         case TNumber num: 
-            mOperands.Push (num.Value); 
+         case TNumber num:
+            mOperands.Push (num.Value);
             break;
          case TOperator op:
-            while (mOperators.Count > 0 && mOperators.Peek ().Priority > op.Priority)
+            op.AdjustPriority ();
+            while (mOperators.Count > 0 && mOperands.Count > 0
+               && mOperators.Peek ().Priority >= op.Priority) {
+               if(mOperators.Peek ().Priority == op.Priority)
+                  if (op is TOpArithmetic { Op: '^' } or TOpUnary)
+                     break;
                ApplyOperator ();
+            }
             mOperators.Push (op);
             break;
          case TPunctuation p:
@@ -63,6 +72,12 @@ class Evaluator {
       else if (op is TOpArithmetic arith) {
          var f2 = mOperands.Pop ();
          mOperands.Push (arith.Evaluate (f2, f1));
-      }
+      } else if (op is TOpUnary unary) mOperands.Push (unary.Evaluate (f1));
+   }
+
+   void ClearEvaluator () {
+      BasePriority = 0;
+      mOperands.Clear ();
+      mOperators.Clear ();
    }
 }
